@@ -359,7 +359,21 @@ async function submitAll() {
   clearPicks();
   ["r1", "r2"].forEach(id => { $(id).readOnly = true; }); // 제출 뒤 수정 잠금
   $("submitBtn").textContent = "제출 완료";
+  $("fixBtn").hidden = false;
   $("outMsg").textContent = S.preview ? "미리보기라 저장하지 않았어." : (S.copied ? "제출했어! 복사한 글을 패들렛에 올려 줘." : "제출했어! 이제 글을 복사해서 패들렛에 올려 줘.");
+}
+
+/* 2026-11-26 고쳐서 다시 내기(효니 쪽지: 막 찍고 낸 학생이 다시 낼 길이 없었다). 잠금만 풀고 쓴 글·고른 것은 화면에 그대로.
+ * 다시 제출하면 백엔드가 새 행을 최신 기록으로 본다. 고른 것은 제출 때 저장소에서 지웠으니 다시 저장해 새로고침에도 남게 한다. */
+function unlockForFix() {
+  if (S.sending || !S.submitted) return;
+  S.submitted = false;
+  ["r1", "r2"].forEach(id => { $(id).readOnly = false; });
+  savePicks();
+  $("fixBtn").hidden = true;
+  $("submitBtn").disabled = false;
+  $("submitBtn").textContent = "다시 제출";
+  $("outMsg").textContent = "앞 단계로 돌아가 고친 뒤 «다시 제출»을 눌러 줘. 새로 낸 글이 앞의 것을 대신해.";
 }
 
 /* ── 복사 → 예시 글 ── */
@@ -447,6 +461,7 @@ function init() {
   $("s4Back").addEventListener("click", () => show("s2"));
   $("copyBtn").addEventListener("click", copyOut);
   $("submitBtn").addEventListener("click", submitAll);
+  $("fixBtn").addEventListener("click", unlockForFix);
   $("exampleBtn").addEventListener("click", toggleExamples);
   Glossary.start({ terms: GLOSSARY, skip: ["#steps", ".tab", ".opt"] }); // 어려운 낱말 풀이 (glossary.js)
 }
